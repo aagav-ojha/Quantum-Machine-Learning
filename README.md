@@ -25,7 +25,7 @@ Dates are approximate.
 | [04 — QML Trainability](04_QML_Trainability.ipynb) | Gradient variance as system size increases; local versus global observables |
 | [05 — Quantum Optimization](05_Quantum_Optimization.ipynb) | QFIM, regularized QNG, GD comparisons, quantum SVM and kernel alignment |
 | [06 — Practical QML](06_Practical_QML.ipynb) | Simulated readout errors and mitigation, classical baselines, validation-based model selection and an optional hardware execution workflow |
-| [07 — Quantum Metric Collapse](07_Metric_collapse.ipynb) | Quantum geometric tensor, metric singularities, noise amplification, regularized QNG and quantum-state distances |
+| [07 — Quantum Metric Collapse](07_Metric_Collapse.ipynb) | Quantum geometric tensor, metric singularities, noise amplification, regularized QNG and quantum-state distances |
 
 ## 1. Data encoding and quantum kernels
 
