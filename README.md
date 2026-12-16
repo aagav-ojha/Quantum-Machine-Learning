@@ -1,6 +1,6 @@
 # Quantum Machine Learning
 
-Independent implementations of quantum machine learning (QML), starting with quantum data encoding and progressing towards variational classifiers, trainability, quantum information geometry and optimization. The main objective of this work was to understand how quantum models represent classical data, how their parameters can be trained, and what limitations arise when comparing them with classical machine learning models.
+Independent implementations of quantum machine learning (QML), starting with quantum data encoding and progressing towards variational classifiers, trainability, quantum information geometry and optimization. The main objective of this work is to understand how quantum models represent classical data, how their parameters can be trained, and what limitations arise when comparing them with classical machine learning models.
 
 As an undergraduate student in Computer Engineering at Pulchowk Campus, Institute of Engineering (IOE), Nepal, my fifth-semester coursework introduced the foundations of quantum computing. These implementations were individual explorations motivated by personal interest, rather than coursework submissions. I primarily studied from Thomas Wong's *Introduction to Classical and Quantum Computing*, Michael A. Nielsen and Isaac L. Chuang's *Quantum Computation and Quantum Information*, other reference books, and IBM Quantum Learning courses.
 
@@ -11,6 +11,7 @@ As an undergraduate student in Computer Engineering at Pulchowk Campus, Institut
 | Sixth semester (2026) | Data encoding, quantum feature maps, fidelity and quantum SVM |
 | Approximately September–October 2026 | Variational quantum circuits, expressivity, gradient variance, QFIM, QNG, kernel alignment, readout mitigation and benchmarking |
 | November 2026 | Organization of the implementations into separate notebooks and documentation |
+| December 2026 (ongoing) | Quantum metric singularities, noise amplification and geometry-based optimization |
 
 Dates are approximate.
 
@@ -24,6 +25,7 @@ Dates are approximate.
 | [04 — QML Trainability](04_QML_Trainability.ipynb) | Gradient variance as system size increases; local versus global observables |
 | [05 — Quantum Optimization](05_Quantum_Optimization.ipynb) | QFIM, regularized QNG, GD comparisons, quantum SVM and kernel alignment |
 | [06 — Practical QML](06_Practical_QML.ipynb) | Simulated readout errors and mitigation, classical baselines, validation-based model selection and an optional hardware execution workflow |
+| [07 — Quantum Metric Collapse](07_Metric_collapse.ipynb) | Quantum geometric tensor, metric singularities, noise amplification, regularized QNG and quantum-state distances |
 
 ## 1. Data encoding and quantum kernels
 
@@ -118,6 +120,37 @@ For a separate make_moons benchmark across three random seeds, the recorded mean
 
 The classical RBF model performed best in this experiment. The final notebook also implements a train/validation/test workflow for selecting the VQC learning rate, without further tuning on the test set. An optional IBM hardware workflow is included but was not executed for QML.
 
+## 6. Quantum metric collapse and optimization stability
+
+This investigation evolved from my earlier work on quantum Fisher information and QNG. I wanted to understand what happens when the quantum metric becomes nearly singular, how this affects parameter updates, and whether large changes in parameters actually correspond to large changes in the quantum state.
+
+For a single-qubit circuit with consecutive $R_y(\theta)$ and $R_z(\phi)$ rotations, the Fubini–Study metric is
+
+$$
+g(\theta,\phi)=\frac{1}{4}
+\begin{pmatrix}
+1 & 0 \\
+0 & \sin^2\theta
+\end{pmatrix}.
+$$
+
+Here $g$ is the real part of the quantum geometric tensor; for pure states, the quantum Fisher information matrix is $F=4g$. Near the poles of the Bloch sphere, one eigenvalue approaches zero as the azimuthal parameter becomes locally unidentifiable. This is a singularity of the parametrization, not of the Bloch sphere itself.
+
+I compared ordinary GD, unregularized QNG, pseudoinverse QNG and regularized QNG under artificially introduced Gaussian gradient noise. The saved single-qubit experiment gave the following results after 1,000 iterations:
+
+| Optimizer | Final loss | Maximum update direction norm |
+| --- | ---: | ---: |
+| GD | 3.17 × 10⁻⁶ | 0.250 |
+| QNG | 1.37 × 10⁻¹² | 1.84 × 10¹¹ |
+| Pseudoinverse QNG | 1.37 × 10⁻¹² | 1.000 |
+| Regularized QNG | 9.84 × 10⁻¹³ | 0.962 |
+
+The unregularized QNG produced very large parameter update directions, whereas the pseudoinverse and regularized versions reduced this instability. However, the objective used here is independent of the azimuthal parameter, so the large updates did not necessarily lead to poor convergence.
+
+I also compared the local metric approximation $\sqrt{\Delta\theta^T g\Delta\theta}$ with the exact Fubini–Study distance between quantum states. In particular, large variations in a nearly singular parameter direction need not produce large physical state displacements. The notebook concludes with a preliminary metric-based trust-region step.
+
+This is an ongoing exploratory study (December 2026). The next steps are to investigate phase-sensitive objectives, multi-qubit parametrizations, finite-shot gradient and metric estimation, and adaptive regularization. The existing results demonstrate parameter-space instability in a controlled simulation rather than a new optimization method or a general convergence guarantee.
+
 ## Running the notebooks
 
 Use Python 3.10+ with Jupyter and install the main dependencies:
@@ -133,5 +166,14 @@ Open the notebooks in order. Some experiments reuse definitions from earlier cel
 - These are small-scale simulation experiments; they do not demonstrate quantum computational advantage.
 - Shot noise, initialization, circuit architecture and dataset size affect the reported results.
 - Future work could include larger multi-seed benchmarks, trainable kernel alignment, more efficient metric estimation and testing on real quantum hardware.
+- The metric-collapse experiment uses additive Gaussian gradient noise, not a hardware-derived noise model; its single-qubit objective is insensitive to azimuthal rotations.
 
 Figures and numerical values above are taken from saved notebook outputs, not newly rerun experiments. The notebooks retain intermediate implementations and observations to show the development process.
+
+## Current Research Interests
+
+- Quantum information geometry
+- Quantum metric singularities
+- Trainability of variational quantum circuits
+- Geometry-aware quantum optimization
+- Quantum machine learning
