@@ -124,7 +124,9 @@ In this experiment the global gradient variance decreases strongly with qubit co
 
 I implemented the pure-state quantum Fisher information matrix using numerical state derivatives:
 
-$$F_{ij}=4\operatorname{Re}\left(\langle\partial_i\psi|\partial_j\psi\rangle-\langle\partial_i\psi|\psi\rangle\langle\psi|\partial_j\psi\rangle\right).$$
+$$
+F_{ij}=4\Re\left(\langle\partial_i\psi|\partial_j\psi\rangle-\langle\partial_i\psi|\psi\rangle\langle\psi|\partial_j\psi\rangle\right).
+$$
 
 The regularized QNG update uses the information geometry rather than treating all parameter directions equally:
 
